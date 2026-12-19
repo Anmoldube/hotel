@@ -1,0 +1,174 @@
+{
+  "info": {
+    "name": "Hotel Offer Orchestrator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Delhi winners",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson.map(h => [h.name,h.price,h.supplier,h.commissionPct])).to.eql([['Holtin',5340,'Supplier B',20],['Radison',5900,'Supplier A',13],['Garden Suites',6800,'Supplier B',11],['Lotus Inn',7200,'Supplier A',12]]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inclusive price range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=5340&maxPrice=5900"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson.map(h=>h.price)).to.eql([5340,5900]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Higher duplicate prices excluded",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=6000&maxPrice=6100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown city",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=8&maxPrice=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(400));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson.error).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier A",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/supplierA/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson).to.have.length(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier B",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/supplierB/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson).to.have.length(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP status', () => pm.response.to.have.status(200));",
+              "const bodyJson = pm.response.json();",
+              "pm.test('Expected response', () => { pm.expect(bodyJson.suppliers).to.eql({'Supplier A':'up','Supplier B':'up'}); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
