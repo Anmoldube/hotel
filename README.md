@@ -79,3 +79,4 @@ SUPPLIER_B_DOWN=true npm run test:e2e
 docker compose up -d --wait api
 npm run test:e2e
 ```
+# hotel
